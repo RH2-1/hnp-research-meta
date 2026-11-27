@@ -1,7 +1,9 @@
 {
-  "client_id": "https://gist.githubusercontent.com/RH2-1/9a468db91be59797bcb6c75ad377e774/raw/oauth-client-md.json",
+  "client_id": "https://raw.githubusercontent.com/RH2-1/hnp-research-meta/main/oauth-client.json",
   "client_name": "HNP Research Client 7f2a",
-  "client_uri": "https://developer.worldcoin.org",
+  "client_uri": "https://raw.githubusercontent.com",
+  "logo_uri": "https://raw.githubusercontent.com/RH2-1/hnp-research-meta/main/logo.png",
+  "application_type": "web",
   "redirect_uris": [
     "https://developer.worldcoin.org/api/v1/oidc/validate"
   ],
