@@ -1,0 +1,16 @@
+{
+  "client_id": "https://gist.githubusercontent.com/RH2-1/9a468db91be59797bcb6c75ad377e774/raw/oauth-client-md.json",
+  "client_name": "HNP Research Client 7f2a",
+  "client_uri": "https://developer.worldcoin.org",
+  "redirect_uris": [
+    "https://developer.worldcoin.org/api/v1/oidc/validate"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "grant_types": [
+    "authorization_code"
+  ],
+  "token_endpoint_auth_method": "none",
+  "scope": "openid offline_access"
+}
