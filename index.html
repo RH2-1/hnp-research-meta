@@ -7,59 +7,58 @@
 <style>
   body { font-family: system-ui, sans-serif; background:#0b0f14; color:#e6edf3; padding:16px; }
   button { font-size:18px; padding:14px 20px; margin:8px 0; width:100%; border-radius:12px; border:0; background:#1f6feb; color:#fff; }
-  #out { white-space:pre-wrap; word-break:break-all; font-family:monospace; font-size:11px; background:#111820; padding:10px; border-radius:8px; max-height:45vh; overflow:auto; margin-top:12px; }
+  #out { white-space:pre-wrap; word-break:break-all; font-family:monospace; font-size:11px; background:#111820; padding:10px; border-radius:8px; max-height:50vh; overflow:auto; margin-top:12px; }
   h3 { margin:12px 0 4px; }
 </style>
-<title>HNP MiniApp 7f2a</title><script>document.title="HNP-MINIAPP-7F2A-LOADED";</script></head>
+</head>
 <body>
-<h3>World notification opt-in</h3>
-<button id="perm">Enable notifications</button>
-<button id="check">Check permission state</button>
+<h3>World notification opt-in (MiniKit 2.0.3)</h3>
+<button id="install">1. Install / handshake</button>
+<button id="perm">2. Enable notifications</button>
+<button id="check">3. Check permission state</button>
 <button id="probe">Probe bridge</button>
 <div id="out">bridge log:</div>
+<script src="./minikit.global.js"></script>
 <script>
 const out = document.getElementById('out');
-const log = (s) => { out.textContent = (s + "\n" + out.textContent).slice(0, 20000); };
+const log = (s) => { out.textContent = (s + "\n" + out.textContent).slice(0, 24000); };
+const APP_ID = 'app_c92a494e40a659d934bb397dc5a1818d';
 
-// Response sink: World App's injected bridge dispatches command results through
-// window.MiniKit.trigger (see minikit-js core/src/minikit.ts L502 + events.ts).
-window.MiniKit = {
-  trigger: (event, payload) => {
-    log("[MiniKit.trigger] " + event + " :: " + JSON.stringify(payload));
-    if (event === 'miniapp-request-permission') {
-      document.getElementById('perm').textContent =
-        (payload && payload.status === 'success') ? 'Permission result: SUCCESS' : 'Permission result: ' + JSON.stringify(payload);
-    }
-  },
-};
-
-// Fallback listeners for older bridge reply paths
-window.addEventListener('message', (e) => log("[message] " + JSON.stringify(e.data).slice(0, 800)));
-document.addEventListener('minikit', (e) => log("[custom:minikit] " + JSON.stringify(e.detail || e).slice(0, 800)));
-
-function send(cmd, payload) {
-  const msg = { command: cmd, version: 1, payload };
-  log("[send] " + JSON.stringify(msg));
-  if (window.Android && window.Android.postMessage) {
-    window.Android.postMessage(JSON.stringify(msg));
-    log("[via] window.Android");
-  } else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.minikit) {
-    window.webkit.messageHandlers.minikit.postMessage(msg);
-    log("[via] window.webkit");
-  } else {
-    log("[ERROR] no native bridge (window.Android / window.webkit both absent) — not inside World App webview");
-  }
-}
-
-document.getElementById('perm').onclick = () => send('request-permission', { permission: 'notifications' });
-document.getElementById('check').onclick = () => send('get-permissions', {});
-document.getElementById('probe').onclick = () => {
-  log("window.Android: " + typeof window.Android
-    + " | window.webkit: " + typeof window.webkit
-    + " | window.WorldApp: " + (window.WorldApp ? JSON.stringify(window.WorldApp).slice(0, 300) : typeof window.WorldApp)
-    + " | UA: " + navigator.userAgent);
-};
 log("page loaded. UA: " + navigator.userAgent);
+log("window.Android: " + typeof (window.Android && window.Android.postMessage));
+log("window.WorldApp: " + (window.WorldApp ? JSON.stringify(window.WorldApp).slice(0, 400) : typeof window.WorldApp));
+log("MiniKitNS: " + typeof MiniKitNS);
+
+document.getElementById('install').onclick = async () => {
+  try {
+    const r = MiniKit.install(APP_ID);
+    log("[install] " + JSON.stringify(r));
+    log("[supported_commands] " + (window.WorldApp ? JSON.stringify(window.WorldApp.supported_commands) : "n/a"));
+    log("[isInstalled] " + MiniKit.isInstalled());
+  } catch (e) { log("[install-error] " + (e && e.message || e)); }
+};
+
+document.getElementById('perm').onclick = async () => {
+  try {
+    if (!MiniKit.isInstalled()) { log("[perm] installing first..."); const ir = MiniKit.install(APP_ID); log("[auto-install] " + JSON.stringify(ir)); }
+    log("[request-permission] sending...");
+    const r = await MiniKit.requestPermission({ permission: 'notifications' });
+    log("[request-permission-result] " + JSON.stringify(r));
+  } catch (e) { log("[perm-error] " + (e && e.message || e)); }
+};
+
+document.getElementById('check').onclick = async () => {
+  try {
+    const r = await MiniKit.getPermissions({});
+    log("[get-permissions-result] " + JSON.stringify(r));
+  } catch (e) { log("[check-error] " + (e && e.message || e)); }
+};
+
+document.getElementById('probe').onclick = () => {
+  log("[probe] window.MiniKit type: " + typeof window.MiniKit
+    + " | keys: " + (window.MiniKit ? Object.keys(window.MiniKit).slice(0,20).join(",") : "n/a")
+    + " | Android: " + typeof (window.Android && window.Android.postMessage));
+};
 </script>
 </body>
 </html>
